@@ -1,0 +1,288 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0f6b55"><title>مشاريع الحفظ</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3f0;--card:#fff;--ink:#14302a;--g:#0f6b55;--a:#a86a12;--line:#cfdcd5}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1b18;--card:#162822;--ink:#e3efe9;--g:#3fbf9a;--a:#e0a44a;--line:#2c443c}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 Tajawal,sans-serif}
+main{max-width:640px;margin:auto;padding:12px}
+h1,h2,h3{font-family:Amiri,serif;margin:8px 0;color:var(--g)}
+section,.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+button,select,textarea,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;max-width:100%}
+button.on{background:var(--g);border-color:var(--g);color:var(--card)}
+textarea{width:100%;box-sizing:border-box}
+nav{display:flex;gap:4px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}
+.n{font-size:2rem;color:var(--a);font-weight:700;margin:0 8px}
+.pg{position:relative;margin:8px 0;background:#fff;border-radius:6px;overflow:hidden}
+.pg img{width:100%;display:block}.pg canvas{position:absolute;inset:0;width:100%;height:100%}
+.pen canvas{touch-action:none;cursor:crosshair}.pg canvas{pointer-events:none}.pen.pg canvas{pointer-events:auto}
+.hide img,.hide canvas{visibility:hidden}.hide{min-height:200px}
+</style></head><body><main id="m"></main>
+<script>
+const N='البقرة,آل عمران,النساء,المائدة,الأنعام,الأعراف,الأنفال,التوبة,يونس,هود,يوسف,الرعد,إبراهيم,الحجر,النحل,الإسراء,الكهف'.split(',');
+const ST=[2,50,76,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305],MID=[2,3,9,10,12,14,16];
+const AY=[286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110];
+const AIM=['الاستخلاف في الأرض بإقامة دين الله والتقوى','الثبات على الحق أمام الشبهات والشدائد','العدل والرحمة وحفظ حقوق الضعفاء','الوفاء بالعقود','تقرير التوحيد وإقامة الحجة','الصراع بين الحق والباطل وعاقبة المكذبين','أسباب النصر والتوكل على الله','البراءة من المشركين وفضح المنافقين وفتح باب التوبة','الإيمان بالوحي والقضاء','الاستقامة كما أُمرت والثبات','الصبر واليقين بتدبير الله','قوة الحق وضعف الباطل','إخراج الناس من الظلمات إلى النور','حفظ الله لدينه وتسلية النبي ﷺ','تعداد النعم وشكر المنعم','هداية القرآن ومكانة المسجد الأقصى','العصمة من الفتن: الدين والمال والعلم والسلطان'];
+const CARD0=`المقصد العام: ${AIM[0]}.
+موضوعاتها ومقاصدها: أصناف الناس (تمييز طريق الهداية)، قصة آدم (الاستخلاف)، بنو إسرائيل (التحذير من نقض العهد)، إبراهيم والقبلة (تميز الأمة)، التشريعات: الصيام والحج والأسرة والمعاملات (بناء المجتمع)، الخاتمة (الإيمان والدعاء).
+خصائصها: مدنية، أطول سورة، فيها آية الكرسي وآية الدَّين.
+فضلها: يفر الشيطان من البيت الذي تقرأ فيه (مسلم 780). أخذها بركة وتركها حسرة، وهي مع آل عمران الزهراوان (مسلم 804). آية الكرسي أعظم آية (مسلم 810). الآيتان من آخرها كفتا من قرأهما في ليلة (البخاري 5009، مسلم 807).`;
+const SEG0=`المؤمنون والكافرون والمنافقون|1|20|2|4
+الأمر بالعبادة والتحدي بالقرآن|21|29|5|6
+قصة آدم|30|39|6|7
+نعم الله على بني إسرائيل|40|61|7|9
+قصة البقرة|62|74|10|11
+نقض العهود|75|103|11|16
+مجادلة أهل الكتاب|104|123|16|19
+إبراهيم وبناء البيت|124|141|19|21
+تحويل القبلة|142|152|22|23
+الصبر والتوحيد|153|167|23|25
+الحلال والبر|168|177|25|27
+القصاص والوصية والصيام|178|188|27|29
+القتال والحج|189|203|29|31
+أحوال الناس والابتلاء|204|220|32|35
+أحكام الأسرة|221|242|35|39
+طالوت وجالوت|243|253|39|42
+آية الكرسي ودلائل البعث|254|260|42|43
+الإنفاق وآدابه|261|274|44|46
+الربا والدَّين|275|283|47|48
+خاتمة السورة|284|286|49|49`;
+const SEGS={3:`العقود والحلال والحرام|1|5|106|107
+الطهارة والعدل والميثاق|6|11|108|109
+نقض أهل الكتاب وقصة الأرض المقدسة|12|26|109|112
+ابنا آدم وحد الحرابة والسرقة|27|40|112|114
+الحكم بما أنزل الله|41|50|114|116
+الولاء للمؤمنين|51|66|117|119
+البلاغ ونقض عقائد أهل الكتاب|67|86|119|122
+الطيبات والأيمان والمحرمات والوصية|87|108|122|125
+المائدة وشهادة عيسى|109|120|126|127`,4:`دلائل التوحيد|1|20|128|130
+موقف المكذبين يوم القيامة|21|41|130|132
+سنة الابتلاء ومهمة الرسل|42|55|132|134
+علم الله وقدرته|56|73|134|136
+إبراهيم وموكب الأنبياء|74|90|137|138
+إنزال الكتاب وآيات الكون|91|110|139|141
+الحلال والذبائح وأولياء الشياطين|111|134|142|145
+إبطال تشريعات الجاهلية|135|150|145|148
+الوصايا العشر والخاتمة|151|165|148|150`,0:SEG0,1:`التوحيد وتنزيل الكتاب والمحكم والمتشابه|1|9|50|50
+زينة الدنيا وشهادة التوحيد|10|18|51|52
+الإسلام وملك الله ومحبته|19|32|52|53
+آل عمران ومريم وعيسى|33|63|54|57
+الدعوة إلى كلمة سواء|64|80|58|60
+ميثاق النبيين ودين الإسلام|81|92|60|61
+البيت الحرام وجدال أهل الكتاب|93|101|62|62
+الاعتصام وخيرية الأمة|102|120|63|65
+غزوة بدر والنهي عن الربا|121|143|66|68
+دروس أحد: الثبات|144|158|68|70
+الشورى وتمييز الصف والشهداء|159|175|71|73
+تسلية النبي والابتلاء|176|189|73|75
+أولو الألباب والخاتمة|190|200|75|76`,2:`الأرحام واليتامى|1|10|76|78
+المواريث|11|14|78|79
+أحكام النساء والمحرمات|15|28|80|82
+الأموال والأسرة وحقوق العباد|29|43|83|85
+انحراف أهل الكتاب|44|57|86|87
+الأمانة والعدل والطاعة|58|70|87|89
+الجهاد ومواقف المنافقين|71|91|89|92
+حرمة الدماء والهجرة وصلاة الخوف|92|104|92|95
+العدل ومحاربة الشرك|105|126|95|98
+الإصلاح في الأسرة والقسط|127|141|98|101
+صفات المنافقين|142|162|101|103
+وحدة الرسالة والكلالة|163|176|104|106`},CARDS={3:`المقصد العام: الوفاء بالعقود.
+موضوعاتها ومقاصدها: الحلال والحرام والطهارة (ضبط حياة المسلم)، مواثيق أهل الكتاب (التحذير من نقضها)، الحدود (حفظ الأمن)، الحكم بما أنزل الله، المائدة وشهادة عيسى (تقرير التوحيد).
+خصائصها: مدنية، 120 آية، تفتتح بالأمر بالوفاء بالعقود.
+فضلها: فيها آية إكمال الدين التي نزلت يوم عرفة (البخاري 45، مسلم 3017).`,4:`المقصد العام: تقرير التوحيد وإقامة الحجة على المشركين.
+موضوعاتها ومقاصدها: دلائل الخلق (إثبات الوحدانية)، البعث والرسالة (الرد على المكذبين)، قصة إبراهيم (منهج الحجاج)، إبطال تشريعات الجاهلية (الحاكمية لله)، الوصايا العشر (أصول الأخلاق).
+خصائصها: مكية، 165 آية، يكثر فيها أسلوب التلقين «قل».
+فضلها: من السبع الطوال، وفي الحديث: «من أخذ السبع الأول من القرآن فهو حَبر» (رواه أحمد، وحسّنه بعض أهل العلم).`,0:CARD0,1:`المقصد العام: الثبات على الحق أمام الشبهات والشدائد.
+موضوعاتها ومقاصدها: التوحيد والمحكم والمتشابه (رد الشبهات)، آل عمران ومريم وعيسى (تصحيح العقيدة)، مجادلة أهل الكتاب (إقامة الحجة)، الاعتصام (وحدة الأمة)، غزوة أحد (فقه الابتلاء)، أولو الألباب (التفكر والدعاء).
+خصائصها: مدنية، 200 آية، تختم بالأمر بالصبر والمصابرة والمرابطة.
+فضلها: إحدى الزهراوين تحاجّان عن أصحابهما (مسلم 804). وكان النبي ﷺ يقرأ العشر الأواخر منها إذا استيقظ من الليل (البخاري 183، مسلم 763).`,2:`المقصد العام: العدل والرحمة وحفظ حقوق الضعفاء.
+موضوعاتها ومقاصدها: اليتامى والمواريث (حفظ الأموال)، أحكام الأسرة (صيانة البيت)، الأمانة والطاعة (نظام المجتمع)، الجهاد والمنافقون (حماية الأمة)، الرد على أهل الكتاب (سلامة العقيدة).
+خصائصها: مدنية، 176 آية، تبدأ بـ«يا أيها الناس» وتختم بآية الكلالة.
+فضلها: استمعها النبي ﷺ من ابن مسعود فبكى عند قوله «فكيف إذا جئنا من كل أمة بشهيد» (البخاري 5055، مسلم 800).`};
+SEGS[5]=`الإنذار والميزان|1|10|151|151
+آدم وإبليس|11|25|151|153
+نداءات بني آدم|26|39|153|155
+أصحاب الأعراف|40|53|155|157
+آيات الربوبية|54|58|157|158
+نوح وهود وصالح|59|79|158|160
+لوط وشعيب|80|93|160|162
+سنن الله في القرى|94|102|162|163
+موسى وفرعون|103|137|163|166
+موسى وقومه|138|157|167|170
+أصحاب السبت وبنو إسرائيل|158|171|170|173
+الميثاق والغافلون|172|188|173|175
+الشرك وأدب الاستماع|189|206|175|176`;
+CARDS[5]=`المقصد العام: ${AIM[5]}.
+موضوعاتها ومقاصدها: الإنذار وقصة آدم (التحذير من الشيطان)، قصص الأنبياء (سنن الله في المكذبين)، موسى وفرعون (الصبر والتمكين)، الميثاق والخاتمة (التوحيد).
+خصائصها: مكية، ${AY[5]} آية.
+فضلها: من السبع الطوال، وفي آخرها سجدة تلاوة.`;
+SEGS[6]=`صفات المؤمنين والخروج لبدر|1|14|177|178
+الثبات وطاعة الله ورسوله|15|29|178|180
+مكر المشركين|30|40|180|181
+الغنائم ويوم الفرقان|41|54|182|184
+العهود وإعداد القوة|55|66|184|185
+الأسرى والولاية|67|75|185|186`;
+CARDS[6]=`المقصد العام: ${AIM[6]}.
+موضوعاتها ومقاصدها: صفات المؤمنين (بناء النفس)، غزوة بدر (أسباب النصر)، طاعة الله ورسوله، أحكام الغنائم والقتال، الولاية بين المؤمنين.
+خصائصها: مدنية، ${AY[6]} آية.
+فضلها: نزلت في غزوة بدر (البخاري 4645).`;
+SEGS[7]=`البراءة والعهود|1|16|187|188
+عمارة المساجد وحنين|17|29|189|191
+أهل الكتاب والأشهر الحرم|30|37|191|193
+النفير وتبوك|38|59|193|196
+مصارف الزكاة وصفات المنافقين|60|72|196|198
+جهاد المنافقين والمتخلفين|73|99|199|202
+أصناف الناس ومسجد الضرار|100|110|203|204
+البيعة وتوبة الثلاثة|111|118|204|205
+الصدق والتفقه والخاتمة|119|129|206|207`;
+CARDS[7]=`المقصد العام: ${AIM[7]}.
+موضوعاتها ومقاصدها: البراءة وعهود المشركين، قتال المعتدين وأهل الكتاب، غزوة تبوك وكشف المنافقين، التوبة والبيعة مع الله.
+خصائصها: مدنية، ${AY[7]} آية.
+فضلها: لا تبدأ بالبسملة، ومن أواخر ما نزل (البخاري 4654).`;
+SEGS[8]=`الوحي ودلائل القدرة|1|10|208|209
+طبيعة الإنسان وعناد المكذبين|11|25|209|212
+الجزاء ودلائل التوحيد|26|56|212|215
+القرآن موعظة وأولياء الله|57|70|215|216
+قصة نوح وموسى|71|93|217|219
+قوم يونس والخاتمة|94|109|219|221`;
+CARDS[8]=`المقصد العام: ${AIM[8]}.
+موضوعاتها ومقاصدها: إثبات الوحي والتوحيد، مناقشة المشركين، قصص نوح وموسى ويونس (عاقبة التكذيب والإيمان).
+خصائصها: مكية، ${AY[8]} آية.
+فضلها: لم أذكر لها حديثا خاصا.`;
+SEGS[9]=`دعوة التوحيد والتحدي|1|24|221|223
+قصة نوح|25|49|224|227
+هود وصالح|50|68|227|229
+إبراهيم ولوط|69|83|229|231
+شعيب وموسى|84|99|231|233
+العبرة والاستقامة|100|123|233|235`;
+CARDS[9]=`المقصد العام: ${AIM[9]}.
+موضوعاتها ومقاصدها: إحكام الكتاب والدعوة للتوحيد، قصص الأنبياء (الثبات في الدعوة)، الأمر بالاستقامة.
+خصائصها: مكية، ${AY[9]} آية.
+فضلها: قال ﷺ: «شيبتني هود» وذكر أخواتها (الترمذي 3297).`;
+SEGS[10]=`الرؤيا وكيد الإخوة|1|20|235|237
+في بيت العزيز|21|35|237|239
+في السجن|36|52|239|241
+التمكين ولقاء الإخوة|53|68|242|243
+استبقاء أخيه|69|87|243|246
+لم الشمل والعبرة|88|111|246|248`;
+CARDS[10]=`المقصد العام: ${AIM[10]}.
+موضوعاتها ومقاصدها: رؤيا يوسف وكيد إخوته، الفتنة والسجن (العفة والصبر)، التمكين ولم الشمل (حسن العاقبة).
+خصائصها: مكية، ${AY[10]} آية.
+فضلها: قصة كاملة في سورة واحدة، وهي أحسن القصص.`;
+SEGS[11]=`آيات الله في الكون|1|7|249|250
+علم الله وتسبيح الخلق|8|18|250|251
+أولو الألباب وأضدادهم|19|29|252|253
+القرآن والرسالة|30|43|253|255`;
+CARDS[11]=`المقصد العام: ${AIM[11]}.
+موضوعاتها ومقاصدها: آيات الكون، البعث والرد على المنكرين، مثل الحق والباطل، صفات أولي الألباب.
+خصائصها: مدنية، ${AY[11]} آية.
+فضلها: فيها سجدة تلاوة.`;
+SEGS[12]=`الإخراج إلى النور|1|8|255|256
+الرسل وأقوامهم|9|23|256|258
+الكلمة الطيبة ونعم الله|24|34|258|260
+دعاء إبراهيم والبلاغ|35|52|260|261`;
+CARDS[12]=`المقصد العام: ${AIM[12]}.
+موضوعاتها ومقاصدها: وظيفة الكتاب، حوار الرسل مع أقوامهم، مثل الكلمة الطيبة، دعاء إبراهيم.
+خصائصها: مكية، ${AY[12]} آية.
+فضلها: فيها مثل الكلمة الطيبة والخبيثة.`;
+SEGS[13]=`حفظ الذكر ودلائل القدرة|1|25|262|263
+آدم وإبليس|26|48|263|264
+إبراهيم ولوط|49|77|264|266
+أصحاب الأيكة والحجر والخاتمة|78|99|266|267`;
+CARDS[13]=`المقصد العام: ${AIM[13]}.
+موضوعاتها ومقاصدها: حفظ الذكر، دلائل القدرة، آدم وإبليس، أقوام مكذبة، تسلية النبي ﷺ.
+خصائصها: مكية، ${AY[13]} آية.
+فضلها: فيها وعد الله بحفظ القرآن (الآية 9).`;
+SEGS[14]=`نعم الخلق والتسخير|1|23|267|269
+المستكبرون والمتقون|24|50|269|272
+التوحيد ودلائل النعم|51|74|272|275
+الأمثال وشهادة الرسل|75|89|275|277
+العدل والوفاء وأدب التلاوة|90|110|277|279
+الشكر والدعوة بالحكمة|111|128|280|281`;
+CARDS[14]=`المقصد العام: ${AIM[14]}.
+موضوعاتها ومقاصدها: تعداد النعم، الرد على المشركين، العدل والإحسان، إبراهيم الشاكر، الدعوة بالحكمة.
+خصائصها: مكية، ${AY[14]} آية.
+فضلها: تسمى سورة النعم، وفيها سجدة تلاوة.`;
+SEGS[15]=`الإسراء وبنو إسرائيل|1|8|282|282
+هداية القرآن والمسؤولية|9|22|283|284
+الوصايا|23|39|284|285
+حوار المشركين|40|60|285|288
+إبليس وتكريم الإنسان|61|72|288|289
+الصلاة والقرآن|73|88|289|291
+مطالب المعاندين والخاتمة|89|111|291|293`;
+CARDS[15]=`المقصد العام: ${AIM[15]}.
+موضوعاتها ومقاصدها: الإسراء، إفساد بني إسرائيل، الوصايا الأخلاقية، تكريم الإنسان، عظمة القرآن.
+خصائصها: مكية، ${AY[15]} آية.
+فضلها: من العتاق الأول (البخاري 4708)، وفي آخرها سجدة.`;
+SEGS[16]=`المقدمة وأصحاب الكهف|1|26|293|296
+الصحبة وصاحب الجنتين|27|44|296|298
+مثل الدنيا والحساب|45|59|298|300
+موسى والخضر|60|82|300|302
+ذو القرنين والخاتمة|83|110|302|304`;
+CARDS[16]=`المقصد العام: ${AIM[16]}.
+موضوعاتها ومقاصدها: أصحاب الكهف (فتنة الدين)، صاحب الجنتين (المال)، موسى والخضر (العلم)، ذو القرنين (السلطان).
+خصائصها: مكية، ${AY[16]} آية.
+فضلها: من حفظ عشر آيات من أولها عُصم من الدجال (مسلم 809).`;
+const K='hifz-projects';let S={p:{},marks:{},far:7,fd:{}};try{Object.assign(S,JSON.parse(localStorage[K]||'{}'))}catch(e){}
+const save=()=>{try{localStorage[K]=JSON.stringify(S)}catch(e){}};
+let cur=null,tab='new',si=0,cnt={l:0,r:0,g:0},hide=false,pen=false,au=new Audio();
+const P=i=>S.p[i]||(S.p[i]={done:[]});
+const end=i=>Math.min(304,MID.includes(i+1)?ST[i+1]:ST[i+1]-1);
+const range=(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,k)=>a+k);
+function segs(i){let t=P(i).seg||SEGS[i];if(t)return t.split('\n').filter(x=>x.trim()).map(l=>{let [n,f,o,a,b]=l.split('|');return{n,f:+f,t:+o,a:+a,b:+(b||a)}});return range(ST[i],end(i)).map(p=>({n:'صفحة '+p,a:p,b:p}))}
+const lines=i=>segs(i).map(s=>[s.n,s.f||'',s.t||'',s.a,s.b].join('|')).join('\n'),freeze=i=>{P(i).seg||(P(i).seg=lines(i))};
+if((S.v||0)<4){range(3,16).forEach(i=>{let p=S.p[i];if(p&&p.done.length&&!p.seg)p.seg=range(ST[i],end(i)).map(n=>`صفحة ${n}|||${n}|${n}`).join('\n')});S.v=4;save()}
+const pages=i=>[...new Set(P(i).done.flatMap(k=>{let s=segs(i)[k];return s?range(s.a,s.b):[]}))];
+const complete=i=>P(i).done.length>=segs(i).length;
+function review(){let near=[],far=[];N.forEach((_,i)=>{let p=pages(i);if(i===cur&&!complete(i)){near=p.slice(-20);far.push(...p.slice(0,-20))}else far.push(...p)});return{near,far:[...new Set(far)].filter(p=>!near.includes(p)).sort((a,b)=>a-b)}}
+const pg=p=>`<div class="pg ${pen?'pen':''}"><img loading="lazy" src="pages/${p}.jpg" alt="صفحة ${p}"><canvas data-p="${p}"></canvas></div>`;
+const tools=()=>`<div><button data-a="pen" class="${pen?'on':''}">✏️ قلم التعثر</button> <button data-a="undo">تراجع</button> <button data-a="fix">أصلحت مواضع المعروض</button><br><small>أحمر: تعثر قائم، أخضر: أُصلح. أوقف القلم لتمرير الصفحة.</small></div>`;
+const list=a=>a.map(p=>{let n=(S.marks[p]||[]).filter(s=>!s.fix).length;return `<details class="c" data-p="${p}"><summary>صفحة ${p}${n?' — تعثرات: '+n:''}</summary>${pg(p)}</details>`}).join('')||'<p>لا توجد صفحات بعد. أنجز مقطعًا من الحفظ الجديد.</p>';
+function view(){au.pause();let m=document.getElementById('m');
+if(cur===null){m.innerHTML='<h1>مشاريع الحفظ</h1><p>برواية ورش. اختر السورة.</p>'+N.map((n,i)=>`<button class="c" style="width:100%;text-align:start" data-a="open" data-v="${i}"><b>${i+1}. سورة ${n}</b> <small>(${pages(i).length} من ${end(i)-ST[i]+1} صفحة)</small></button>`).join('')+'<section><button data-a="exp">نسخ احتياطي</button> <label>استعادة <input type="file" id="imp"></label></section>';return}
+let h=`<nav><button data-a="home">🏠 السور</button>${[['card','📋 البطاقة'],['new','📖 الحفظ الجديد'],['near','🔁 القريب'],['far','🗓️ البعيد']].map(([k,t])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</nav><h2>سورة ${N[cur]}</h2>`,p=P(cur),all=segs(cur);
+if(tab==='card'){let t=p.card||(CARDS[cur]||`المقصد العام: ${AIM[cur]}.\nموضوعاتها ومقاصدها: \nخصائصها: \nفضلها: `);
+h+=`<section style="white-space:pre-line">${esc(t)}</section><details class="c"><summary>تعديل البطاقة</summary><textarea id="card" rows="8">${esc(t)}</textarea></details><details class="c"><summary>تقسيم المقاطع</summary><small>كل سطر: العنوان|من آية|إلى آية|من صفحة|إلى صفحة. تغيير التقسيم يمسح إنجاز هذه السورة.</small><textarea id="seg" rows="10">${esc(p.seg||all.map(s=>[s.n,s.f||'',s.t||'',s.a,s.b].join('|')).join('\n'))}</textarea></details><button data-a="old">أحفظ هذه السورة من قبل</button>`}
+if(tab==='new'){let s=all[si]||all[0],prev=p.done.slice(-1)[0];
+h+=`<select id="sel">${all.map((x,k)=>`<option value="${k}" ${k===si?'selected':''}>${p.done.includes(k)?'✓ ':''}${esc(x.n)}${x.f?` (${x.f}–${x.t})`:''}</option>`).join('')}</select>`;
+if(prev!==undefined&&prev!==si&&all[prev])h+=`<details class="c"><summary>📌 بجوار الدرس: راجع «${esc(all[prev].n)}» قبل الجديد</summary>${range(all[prev].a,all[prev].b).map(pg).join('')}</details>`;
+h+=`<section><h3>١. الاستماع (المنشاوي المجوّد، رواية حفص)</h3>آية <input id="f" type="number" style="width:5em" value="${s.f||''}"> إلى <input id="t" type="number" style="width:5em" value="${s.t||''}"><br><button data-a="play">▶️ تشغيل</button> <button data-a="stop">⏹️ إيقاف</button> <span class="n" id="ln">${cnt.l}/3</span><div id="st"></div></section>
+<section><h3>٢. التكرار نظرًا</h3><button data-a="r">+ قرأت</button><span class="n">${cnt.r}</span></section>
+<section><h3>٣. التكرار غيبًا</h3><button data-a="g">+ سمّعت</button><span class="n">${cnt.g}</span><button data-a="hide">${hide?'إظهار المقطع':'إخفاء المقطع'}</button></section>
+<button data-a="reset">تصفير العدادات</button> <button data-a="done" class="on">${p.done.includes(si)?'إلغاء الإنجاز':'أتممت حفظ المقطع'}</button>${tools()}<div class="${hide?'hidden':''}">${range(s.a,s.b).map(pg).join('')}</div>`}
+if(tab==='near'){let r=review().near;h+=`<p>آخر ٢٠ صفحة من هذه السورة (${r.length}). ${complete(cur)?'اكتملت السورة فانتقلت كلها إلى البعيد.':''}</p>`+tools()+list(r)}
+if(tab==='far'){let f=review().far,d=S.far,day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),k=day%d,q=Math.floor(f.length/d),x=f.length%d,a=k*q+Math.min(k,x),w=f.slice(a,a+q+(k<x?1:0));
+h+=`<select id="far"><option value="7" ${d===7?'selected':''}>ورد أسبوعي</option><option value="30" ${d===30?'selected':''}>ورد شهري</option></select><p>${f.length} صفحة من كل السور. ورد اليوم (${k+1}/${d}): ${w.length} صفحة. ${S.fd[day]?'✓ تم':''}</p><button data-a="farok" data-v="${day}">أتممت ورد اليوم</button>${tools()}${list(w)}`}
+m.innerHTML=h;if(hide&&tab==='new')m.querySelectorAll('.hidden .pg').forEach(e=>e.classList.add('hide'));draw()}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function paint(c){let r=c.parentNode.getBoundingClientRect();if(!r.width)return;c.width=r.width;c.height=r.height;let x=c.getContext('2d');x.lineWidth=r.width/45;x.lineCap=x.lineJoin='round';(S.marks[c.dataset.p]||[]).forEach(s=>{x.strokeStyle=s.fix?'rgba(20,150,80,.35)':'rgba(220,40,30,.4)';x.beginPath();s.pts.forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](a*r.width,b*r.height));x.stroke()})}
+function draw(){document.querySelectorAll('canvas').forEach(c=>{let i=c.previousElementSibling;i.complete?paint(c):i.onload=()=>paint(c)})}
+document.addEventListener('toggle',draw,true);addEventListener('resize',draw);
+let stroke=null,last=null;
+const pt=(e,c)=>{let r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+addEventListener('pointerdown',e=>{let c=e.target;if(!pen||c.tagName!=='CANVAS')return;c.setPointerCapture(e.pointerId);let p=c.dataset.p;stroke={pts:[pt(e,c),pt(e,c)]};(S.marks[p]||(S.marks[p]=[])).push(stroke);last=p;paint(c)});
+addEventListener('pointermove',e=>{if(stroke){stroke.pts.push(pt(e,e.target));paint(e.target)}});
+addEventListener('pointerup',()=>{if(stroke){stroke=null;save()}});addEventListener('pointercancel',()=>{stroke=null;save()});
+function play(){let f=+document.getElementById('f').value,t=+document.getElementById('t').value;if(!f||t<f||t>AY[cur])return alert('أدخل آية البداية والنهاية (حسب ترقيم حفص).');let a=f,n=0,z=v=>String(v).padStart(3,'0'),st=document.getElementById('st');
+const go=()=>{st.textContent='الآية '+a+' — المرة '+(n+1);au.src=`https://everyayah.com/data/Minshawy_Mujawwad_192kbps/${z(cur+1)}${z(a)}.mp3`;au.play().catch(()=>st.textContent='تعذّر التشغيل. تحقق من الاتصال.')};
+au.onended=()=>{if(++a>t){a=f;cnt.l=++n;document.getElementById('ln').textContent=n+'/3';if(n>=3){st.textContent='تم الاستماع ثلاثًا';return}}go()};go()}
+document.addEventListener('click',e=>{let b=e.target.closest('[data-a]');if(!b)return;let a=b.dataset.a,v=b.dataset.v,reset=()=>{cnt={l:0,r:0,g:0};hide=false};
+if(a==='play')return play();if(a==='stop')return au.pause();
+if(a==='open'){cur=+v;tab='new';si=Math.max(0,segs(cur).findIndex((_,k)=>!P(cur).done.includes(k)));reset()}
+if(a==='home')cur=null;if(a==='tab'){tab=v;pen=false}
+if(a==='r')cnt.r++;if(a==='g')cnt.g++;if(a==='hide')hide=!hide;if(a==='reset')reset();if(a==='pen'){pen=!pen;if(pen)hide=false}
+if(a==='done'){let d=P(cur).done,k=d.indexOf(si);if(k<0){freeze(cur);d.push(si);let nx=segs(cur).findIndex((_,j)=>!d.includes(j));if(nx>=0)si=nx;reset()}else d.splice(k,1)}
+if(a==='old'&&confirm('اعتبار كل مقاطع السورة محفوظة؟')){freeze(cur);P(cur).done=segs(cur).map((_,k)=>k)}
+if(a==='undo'&&last)S.marks[last]?.pop();
+if(a==='fix')document.querySelectorAll('canvas').forEach(c=>{if(c.offsetParent&&c.getBoundingClientRect().width)(S.marks[c.dataset.p]||[]).forEach(s=>s.fix=1)});
+if(a==='farok')S.fd[v]=1;
+if(a==='exp'){let l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(S)]));l.download='hifz-backup.json';l.click();return}
+save();let y=scrollY;view();scrollTo(0,['open','tab','home','done'].includes(a)?0:y)});
+document.addEventListener('change',e=>{let t=e.target;
+if(t.id==='sel'){si=+t.value;cnt={l:0,r:0,g:0};hide=false}
+else if(t.id==='far')S.far=+t.value;
+else if(t.id==='card')P(cur).card=t.value;
+else if(t.id==='seg'){if(t.value.split('\n').filter(x=>x.trim()).some(l=>{let [,,,a,b]=l.split('|');return !(+a>=1&&+a<=304&&+(b||a)>=+a&&+(b||a)<=304)}))return alert('تحقق من أرقام الصفحات في كل سطر.');P(cur).seg=t.value;P(cur).done=[];si=0}
+else if(t.id==='imp'){t.files[0].text().then(x=>{let o=JSON.parse(x);if(!o.p)throw 0;S=o;save();view()}).catch(()=>alert('ملف غير صالح'));return}
+else return;save();view()});
+view();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
