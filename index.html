@@ -231,27 +231,38 @@ const range=(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,k)=>a+k);
 function segs(i){let t=P(i).seg||SEGS[i];if(t)return t.split('\n').filter(x=>x.trim()).map(l=>{let [n,f,o,a,b]=l.split('|');return{n,f:+f,t:+o,a:+a,b:+(b||a)}});return range(ST[i],end(i)).map(p=>({n:'صفحة '+p,a:p,b:p}))}
 const lines=i=>segs(i).map(s=>[s.n,s.f||'',s.t||'',s.a,s.b].join('|')).join('\n'),freeze=i=>{P(i).seg||(P(i).seg=lines(i))};
 if((S.v||0)<4){range(3,16).forEach(i=>{let p=S.p[i];if(p&&p.done.length&&!p.seg)p.seg=range(ST[i],end(i)).map(n=>`صفحة ${n}|||${n}|${n}`).join('\n')});S.v=4;save()}
-const pages=i=>[...new Set(P(i).done.flatMap(k=>{let s=segs(i)[k];return s?range(s.a,s.b):[]}))];
+const pages=(i,list=P(i).done)=>[...new Set(list.flatMap(k=>{let s=segs(i)[k];return s?range(s.a,s.b):[]}))];
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const WORK={l:'الاستماع',r:'التكرار نظرًا',g:'التكرار غيبًا',adj:'جوار الدرس',near:'مراجعة القريب',far:'مراجعة البعيد'};
+const D=()=>{S.log||(S.log={});return S.log[today()]||(S.log[today()]={t:{},ok:{}})};
+const secs=id=>(D().t[id]||0)+(S.run&&S.run.id===id?Math.round((Date.now()-S.run.at)/1000):0);
+const clock=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
+function stopRun(){if(!S.run)return;D().t[S.run.id]=secs(S.run.id);S.run=null}
+const bar=k=>{let id=k+'|'+(k==='far'?'':cur),on=S.run&&S.run.id===id;return `<div class="bar" data-k="${k}">⏱️ <b data-clock="${id}">${clock(secs(id))}</b> <button data-a="time" data-v="${id}">${on?'⏸️ إيقاف':'▶️ بدء الوقت'}</button> <button data-a="ok" data-v="${id}" class="${D().ok[id]?'on':''}">${D().ok[id]?'✓ أُنجز':'إنجاز'}</button></div>`};
+const bars=()=>document.querySelectorAll('.bar').forEach(e=>e.outerHTML=bar(e.dataset.k));
+const report=()=>{let d=D(),sum=0,rows=Object.entries(WORK).map(([k,n])=>{let ids=[...new Set([...Object.keys(d.t),...Object.keys(d.ok),S.run?S.run.id:''])].filter(x=>x.split('|')[0]===k),t=ids.reduce((a,x)=>a+secs(x),0);sum+=t;return `<div>${ids.some(x=>d.ok[x])?'✅':'⬜'} ${n}: ${clock(t)}</div>`}).join('');return `<section><h3>عمل اليوم</h3>${rows}<b>المجموع: ${clock(sum)}</b></section>`};
+setInterval(()=>{if(S.run)document.querySelectorAll('[data-clock="'+S.run.id+'"]').forEach(e=>e.textContent=clock(secs(S.run.id)))},1000);
 const complete=i=>P(i).done.length>=segs(i).length;
-function review(){let near=[],far=[];N.forEach((_,i)=>{let p=pages(i);if(i===cur&&!complete(i)){near=p.slice(-20);far.push(...p.slice(0,-20))}else far.push(...p)});return{near,far:[...new Set(far)].filter(p=>!near.includes(p)).sort((a,b)=>a-b)}}
+function review(){let near=[],far=[];N.forEach((_,i)=>{let p=complete(i)?pages(i):pages(i,P(i).done.slice(0,-1));if(i===cur&&!complete(i)){near=p.slice(-20);far.push(...p.slice(0,-20))}else far.push(...p)});return{near,far:[...new Set(far)].filter(p=>!near.includes(p)).sort((a,b)=>a-b)}}
 const pg=p=>`<div class="pg ${pen?'pen':''}"><img loading="lazy" src="pages/${p}.jpg" alt="صفحة ${p}"><canvas data-p="${p}"></canvas></div>`;
 const tools=()=>`<div><button data-a="pen" class="${pen?'on':''}">✏️ قلم التعثر</button> <button data-a="undo">تراجع</button> <button data-a="fix">أصلحت مواضع المعروض</button><br><small>أحمر: تعثر قائم، أخضر: أُصلح. أوقف القلم لتمرير الصفحة.</small></div>`;
 const list=a=>a.map(p=>{let n=(S.marks[p]||[]).filter(s=>!s.fix).length;return `<details class="c" data-p="${p}"><summary>صفحة ${p}${n?' — تعثرات: '+n:''}</summary>${pg(p)}</details>`}).join('')||'<p>لا توجد صفحات بعد. أنجز مقطعًا من الحفظ الجديد.</p>';
 function view(){au.pause();let m=document.getElementById('m');
-if(cur===null){m.innerHTML='<h1>مشاريع الحفظ</h1><p>برواية ورش. اختر السورة.</p>'+N.map((n,i)=>`<button class="c" style="width:100%;text-align:start" data-a="open" data-v="${i}"><b>${i+1}. سورة ${n}</b> <small>(${pages(i).length} من ${end(i)-ST[i]+1} صفحة)</small></button>`).join('')+'<section><button data-a="exp">نسخ احتياطي</button> <label>استعادة <input type="file" id="imp"></label></section>';return}
-let h=`<nav><button data-a="home">🏠 السور</button>${[['card','📋 البطاقة'],['new','📖 الحفظ الجديد'],['near','🔁 القريب'],['far','🗓️ البعيد']].map(([k,t])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</nav><h2>سورة ${N[cur]}</h2>`,p=P(cur),all=segs(cur);
+if(cur===null){m.innerHTML='<h1>مشاريع الحفظ</h1><p>برواية ورش. اختر السورة.</p>'+N.map((n,i)=>`<button class="c" style="width:100%;text-align:start" data-a="open" data-v="${i}"><b>${i+1}. سورة ${n}</b> <small>(${pages(i).length} من ${end(i)-ST[i]+1} صفحة)</small></button>`).join('')+''+report()+'<section><button data-a="exp">نسخ احتياطي</button> <label>استعادة <input type="file" id="imp"></label></section>';return}
+let h=`<nav><button data-a="home">🏠 السور</button>${[['card','📋 البطاقة'],['adj','📌 جوار الدرس'],['new','📖 الحفظ الجديد'],['near','🔁 القريب'],['far','🗓️ البعيد']].map(([k,t])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</nav><h2>سورة ${N[cur]}</h2>`,p=P(cur),all=segs(cur);
 if(tab==='card'){let t=p.card||(CARDS[cur]||`المقصد العام: ${AIM[cur]}.\nموضوعاتها ومقاصدها: \nخصائصها: \nفضلها: `);
 h+=`<section style="white-space:pre-line">${esc(t)}</section><details class="c"><summary>تعديل البطاقة</summary><textarea id="card" rows="8">${esc(t)}</textarea></details><details class="c"><summary>تقسيم المقاطع</summary><small>كل سطر: العنوان|من آية|إلى آية|من صفحة|إلى صفحة. تغيير التقسيم يمسح إنجاز هذه السورة.</small><textarea id="seg" rows="10">${esc(p.seg||all.map(s=>[s.n,s.f||'',s.t||'',s.a,s.b].join('|')).join('\n'))}</textarea></details><button data-a="old">أحفظ هذه السورة من قبل</button>`}
 if(tab==='new'){let s=all[si]||all[0],prev=p.done.slice(-1)[0];
 h+=`<select id="sel">${all.map((x,k)=>`<option value="${k}" ${k===si?'selected':''}>${p.done.includes(k)?'✓ ':''}${esc(x.n)}${x.f?` (${x.f}–${x.t})`:''}</option>`).join('')}</select>`;
-if(prev!==undefined&&prev!==si&&all[prev])h+=`<details class="c"><summary>📌 بجوار الدرس: راجع «${esc(all[prev].n)}» قبل الجديد</summary>${range(all[prev].a,all[prev].b).map(pg).join('')}</details>`;
-h+=`<section><h3>١. الاستماع (المنشاوي المجوّد، رواية حفص)</h3>آية <input id="f" type="number" style="width:5em" value="${s.f||''}"> إلى <input id="t" type="number" style="width:5em" value="${s.t||''}"><br><button data-a="play">▶️ تشغيل</button> <button data-a="stop">⏹️ إيقاف</button> <span class="n" id="ln">${cnt.l}/3</span><div id="st"></div></section>
-<section><h3>٢. التكرار نظرًا</h3><button data-a="r">+ قرأت</button><span class="n">${cnt.r}</span></section>
-<section><h3>٣. التكرار غيبًا</h3><button data-a="g">+ سمّعت</button><span class="n">${cnt.g}</span><button data-a="hide">${hide?'إظهار المقطع':'إخفاء المقطع'}</button></section>
-<button data-a="reset">تصفير العدادات</button> <button data-a="done" class="on">${p.done.includes(si)?'إلغاء الإنجاز':'أتممت حفظ المقطع'}</button>${tools()}<div class="${hide?'hidden':''}">${range(s.a,s.b).map(pg).join('')}</div>`}
-if(tab==='near'){let r=review().near;h+=`<p>آخر ٢٠ صفحة من هذه السورة (${r.length}). ${complete(cur)?'اكتملت السورة فانتقلت كلها إلى البعيد.':''}</p>`+tools()+list(r)}
-if(tab==='far'){let f=review().far,d=S.far,day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),k=day%d,q=Math.floor(f.length/d),x=f.length%d,a=k*q+Math.min(k,x),w=f.slice(a,a+q+(k<x?1:0));
-h+=`<select id="far"><option value="7" ${d===7?'selected':''}>ورد أسبوعي</option><option value="30" ${d===30?'selected':''}>ورد شهري</option></select><p>${f.length} صفحة من كل السور. ورد اليوم (${k+1}/${d}): ${w.length} صفحة. ${S.fd[day]?'✓ تم':''}</p><button data-a="farok" data-v="${day}">أتممت ورد اليوم</button>${tools()}${list(w)}`}
+if(prev!==undefined&&!D().ok['adj|'+cur])h+=`<button class="c" style="width:100%" data-a="tab" data-v="adj">📌 ابدأ بمراجعة جوار الدرس قبل الجديد</button>`;
+h+=`<section><h3>١. الاستماع (المنشاوي المجوّد، رواية حفص)</h3>آية <input id="f" type="number" style="width:5em" value="${s.f||''}"> إلى <input id="t" type="number" style="width:5em" value="${s.t||''}"><br><button data-a="play">▶️ تشغيل</button> <button data-a="stop">⏹️ إيقاف</button> <span class="n" id="ln">${cnt.l}/3</span><div id="st"></div>${bar('l')}</section>
+<section><h3>٢. التكرار نظرًا</h3><button data-a="r">+ قرأت</button><span class="n">${cnt.r}</span>${bar('r')}</section>
+<section><h3>٣. التكرار غيبًا</h3><button data-a="g">+ سمّعت</button><span class="n">${cnt.g}</span><button data-a="hide">${hide?'إظهار المقطع':'إخفاء المقطع'}</button>${bar('g')}</section>
+<button data-a="reset">تصفير العدادات</button> <button data-a="done" class="on">${p.done.includes(si)?'إلغاء الإنجاز':'أتقنت الدرس الجديد'}</button>${tools()}<div class="${hide?'hidden':''}">${range(s.a,s.b).map(pg).join('')}</div>`}
+if(tab==='adj'){let k=p.done.slice(-1)[0],x=all[k];h+=x?`<h3>${esc(x.n)}</h3><p>الدرس السابق، يُراجع يوم الدرس الجديد. وبعد إتقان الجديد ينتقل إلى القريب.</p>${bar('adj')}${tools()}${range(x.a,x.b).map(pg).join('')}`:'<p>لا يوجد درس سابق بعد.</p>'}
+if(tab==='near'){let r=review().near;h+=bar('near')+`<p>آخر ٢٠ صفحة من هذه السورة (${r.length}). ${complete(cur)?'اكتملت السورة فانتقلت كلها إلى البعيد.':''}</p>`+tools()+list(r)}
+if(tab==='far'){let f=review().far,d=S.far,day=today(),k=day%d,q=Math.floor(f.length/d),x=f.length%d,a=k*q+Math.min(k,x),w=f.slice(a,a+q+(k<x?1:0));
+h+=`<select id="far"><option value="7" ${d===7?'selected':''}>ورد أسبوعي</option><option value="30" ${d===30?'selected':''}>ورد شهري</option></select><p>${f.length} صفحة من كل السور. ورد اليوم (${k+1}/${d}): ${w.length} صفحة.</p>${bar('far')}${tools()}${list(w)}`}
 m.innerHTML=h;if(hide&&tab==='new')m.querySelectorAll('.hidden .pg').forEach(e=>e.classList.add('hide'));draw()}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function paint(c){let r=c.parentNode.getBoundingClientRect();if(!r.width)return;c.width=r.width;c.height=r.height;let x=c.getContext('2d');x.lineWidth=r.width/45;x.lineCap=x.lineJoin='round';(S.marks[c.dataset.p]||[]).forEach(s=>{x.strokeStyle=s.fix?'rgba(20,150,80,.35)':'rgba(220,40,30,.4)';x.beginPath();s.pts.forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](a*r.width,b*r.height));x.stroke()})}
@@ -266,6 +277,8 @@ function play(){let f=+document.getElementById('f').value,t=+document.getElement
 const go=()=>{st.textContent='الآية '+a+' — المرة '+(n+1);au.src=`https://everyayah.com/data/Minshawy_Mujawwad_192kbps/${z(cur+1)}${z(a)}.mp3`;au.play().catch(()=>st.textContent='تعذّر التشغيل. تحقق من الاتصال.')};
 au.onended=()=>{if(++a>t){a=f;cnt.l=++n;document.getElementById('ln').textContent=n+'/3';if(n>=3){st.textContent='تم الاستماع ثلاثًا';return}}go()};go()}
 document.addEventListener('click',e=>{let b=e.target.closest('[data-a]');if(!b)return;let a=b.dataset.a,v=b.dataset.v,reset=()=>{cnt={l:0,r:0,g:0};hide=false};
+if(a==='time'){let same=S.run&&S.run.id===v;stopRun();if(!same)S.run={id:v,at:Date.now()};save();return bars()}
+if(a==='ok'){let d=D();if(d.ok[v])delete d.ok[v];else{if(S.run&&S.run.id===v)stopRun();d.ok[v]=1}save();return bars()}
 if(a==='play')return play();if(a==='stop')return au.pause();
 if(a==='open'){cur=+v;tab='new';si=Math.max(0,segs(cur).findIndex((_,k)=>!P(cur).done.includes(k)));reset()}
 if(a==='home')cur=null;if(a==='tab'){tab=v;pen=false}
@@ -274,7 +287,6 @@ if(a==='done'){let d=P(cur).done,k=d.indexOf(si);if(k<0){freeze(cur);d.push(si);
 if(a==='old'&&confirm('اعتبار كل مقاطع السورة محفوظة؟')){freeze(cur);P(cur).done=segs(cur).map((_,k)=>k)}
 if(a==='undo'&&last)S.marks[last]?.pop();
 if(a==='fix')document.querySelectorAll('canvas').forEach(c=>{if(c.offsetParent&&c.getBoundingClientRect().width)(S.marks[c.dataset.p]||[]).forEach(s=>s.fix=1)});
-if(a==='farok')S.fd[v]=1;
 if(a==='exp'){let l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(S)]));l.download='hifz-backup.json';l.click();return}
 save();let y=scrollY;view();scrollTo(0,['open','tab','home','done'].includes(a)?0:y)});
 document.addEventListener('change',e=>{let t=e.target;
